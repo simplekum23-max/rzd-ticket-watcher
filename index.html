@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>РЖД — Мониторинг билетов</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header {
+  text-align: center;
+  padding: 20px 0;
+}
+header h1 { color: #ff4545; }
+.card {
+  background: #1d2b40;
+  padding: 20px;
+  border-radius: 16px;
+  margin: 16px 0;
+}
+label {
+  display: block;
+  margin: 14px 0 7px;
+}
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 0;
+  border-radius: 9px;
+  font-size: 16px;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #e53935;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+.status {
+  color: #ffc857;
+  line-height: 1.5;
+}
+.small {
+  color: #aab8ca;
+  font-size: 13px;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🚆 РЖД МОНИТОРИНГ</h1>
+  <p>Поиск и отслеживание железнодорожных билетов</p>
+</header>
+
+<div class="card">
+  <h2>Настройка поиска</h2>
+
+  <label>Откуда</label>
+  <input id="from" placeholder="Например, Ярославль-Главный">
+
+  <label>Куда</label>
+  <input id="to" placeholder="Например, Миллерово">
+
+  <label>Дата поездки</label>
+  <input id="date" type="date">
+
+  <label>Тип билета</label>
+  <select id="type">
+    <option>Любой</option>
+    <option>Плацкарт</option>
+    <option>Купе</option>
+    <option>СВ</option>
+  </select>
+
+  <button onclick="saveSettings()">СОХРАНИТЬ ПОИСК</button>
+  <button onclick="enableNotifications()">
+    ВКЛЮЧИТЬ УВЕДОМЛЕНИЯ
+  </button>
+</div>
+
+<div class="card">
+  <h2>Состояние мониторинга</h2>
+  <p class="status" id="status">
+    🟡 Настройте маршрут и сохраните поиск.
+  </p>
+  <p class="small">
+    Реальная проверка наличия билетов пока не подключена.
+  </p>
+</div>
+
+<script>
+function saveSettings() {
+  const settings = {
+    from: document.getElementById('from').value,
+    to: document.getElementById('to').value,
+    date: document.getElementById('date').value,
+    type: document.getElementById('type').value
+  };
+
+  if (!settings.from || !settings.to || !settings.date) {
+    alert('Заполните маршрут и дату поездки!');
+    return;
+  }
+
+  localStorage.setItem('rzdSettings', JSON.stringify(settings));
+
+  document.getElementById('status').textContent =
+    '✅ Настройки поиска сохранены на этом устройстве. Ожидается подключение источника билетов.';
+}
+
+function enableNotifications() {
+  if (!('Notification' in window)) {
+    alert('Ваш браузер не поддерживает уведомления.');
+    return;
+  }
+
+  Notification.requestPermission().then(permission => {
+    if (permission === 'granted') {
+      alert('Уведомления разрешены!');
+    } else {
+      alert('Разрешение на уведомления не получено.');
+    }
+  });
+}
+</script>
+
+</body>
+</html>
